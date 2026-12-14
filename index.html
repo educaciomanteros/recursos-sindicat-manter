@@ -1,7 +1,7 @@
 <!doctype html><html lang="ca"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Guia de recursos · Sindicat Manter</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:0 5% 50px;background:#f7f4e9;color:#151512;font:18px/1.45 Arial,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font:bold 14px monospace;border-bottom:3px solid}h1{font-size:clamp(44px,7vw,98px);letter-spacing:-.07em;line-height:.98;margin:36px 0 24px}header b{background:#161612;color:white;padding:9px}a{color:inherit;text-underline-offset:4px}aside{background:#d3fb55;padding:22px;margin:22px 0}strong,small{font:bold 14px monospace;text-transform:uppercase}input{width:100%;padding:16px;border:2px solid;background:white;font:inherit;border-radius:0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:18px 0 36px}details{border:2px solid;padding:18px;background:#fffdf6}summary{cursor:pointer;font-weight:bold;font-size:21px}summary:hover,a:hover{color:#804000}summary::marker{color:#e54a23}details[open]{background:#fff}article{background:#191915;color:#fffdf6;padding:clamp(18px,4vw,48px)}h2{font-size:36px;letter-spacing:-.04em;margin:10px 0}article a{color:#d3fb55;display:inline-block;margin:6px 16px 6px 0}footer{flex-wrap:wrap;gap:12px}p{max-width:68ch}[hidden]{display:none}
-select{font:inherit;padding:9px;max-width:49%;background:white;color:black;border:2px solid}header{gap:6px;flex-wrap:wrap}header b{font-size:13px}html[dir=rtl] body{line-height:1.9}html[dir=rtl] h1{letter-spacing:normal;line-height:1.5}html[dir=rtl] *{letter-spacing:normal}summary{overflow-wrap:anywhere}input{min-width:0}article a{margin-inline:0 16px}</style>
+select{font:inherit;padding:9px;max-width:49%;background:white;color:black;border:2px solid}header{gap:6px;flex-wrap:wrap}header b{font-size:13px}html[dir=rtl] body{line-height:1.9}html[dir=rtl] h1{letter-spacing:normal;line-height:1.5}html[dir=rtl] *{letter-spacing:normal}summary{overflow-wrap:anywhere}input{min-width:0}article a{margin-inline:0 16px}button.listen{background:#d3fb55;color:#151512;border:2px solid #151512;border-radius:30px;font:700 17px/1.35 Arial,sans-serif;min-height:46px;padding:10px 18px;cursor:pointer;margin-block:8px}aside button.listen,button.listen[aria-pressed=true]{background:#161612;color:white}button.listen:focus-visible{outline:4px solid #eb6226;outline-offset:3px}button.listen svg{vertical-align:middle;margin-inline-end:9px}#player{position:sticky;top:0;z-index:5;background:#f7f4e9;border-bottom:2px solid;padding:5px 0}#player:empty,.voice-note:empty{display:none}.voice-note{display:block;font-size:16px;margin-block:6px}html{scroll-padding-top:90px}article button.listen{display:block}</style>
 <header><b>SINDICAT MANTER</b><select id="lang" aria-label="Idioma / Language" dir="ltr"></select></header>
 <h1>Què necessites?</h1>
 <p>Guia comunitària de recursos i drets. Tria un tema per trobar on anar i com demanar ajuda.</p>
@@ -32,5 +32,43 @@ const data=[['Aprendre idiomes','Català, castellà i alfabetització','cursos l
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const list=document.querySelector('#temes'),q=document.querySelector('#q');
 
-function show(){list.replaceChildren();data.forEach(([title,desc,tag],i)=>{const j=[25,0,0,0,29,28,30,0,0][i],terms=Object.values(languages).flatMap(v=>[v[i+5],...(j?v.slice(j,i===0?28:j+1):[])]);if(!norm([tag,desc,...terms,j?'La Troca Sants':''].join(' ')).includes(norm(q.value.trim())))return;const d=document.createElement('details');d.innerHTML='<summary>'+L[i+5]+'</summary><p>'+(j?(active?(i===0?'Català A1 · '+L[27]:L[j]):L[18])+'</p><a href="#troca">La Troca · Sants ↓</a>':L[14]+'</p>');list.append(d)});el('#estat').textContent=list.childElementCount?'':L[15]}q.oninput=show;show()
+function show(){list.replaceChildren();data.forEach(([title,desc,tag],i)=>{const j=[25,0,0,0,29,28,30,0,0][i],terms=Object.values(languages).flatMap(v=>[v[i+5],...(j?v.slice(j,i===0?28:j+1):[])]);if(!norm([tag,desc,...terms,j?'La Troca Sants':''].join(' ')).includes(norm(q.value.trim())))return;const d=document.createElement('details');d.innerHTML='<summary>'+L[i+5]+'</summary><p>'+(j?(active?(i===0?'Català A1 · '+L[27]:L[j]):L[18])+'</p><a href="#troca">La Troca · Sants ↓</a>':L[14]+'</p>');addAudio(d,()=>[L[i+5],d.querySelector("p").textContent,j?"La Troca, Sants":""].join(". "),L[i+5]);list.append(d)});el('#estat').textContent=list.childElementCount?'':L[15]}
+const [listen,stop,missing,failed]={
+ca:['Escolta','Atura','No hi ha cap veu en català disponible. Comprova les veus del dispositiu.','No s’ha pogut reproduir. Torna-ho a provar.'],
+es:['Escuchar','Detener','No hay voz en castellano disponible. Revisa las voces del dispositivo.','No se ha podido reproducir. Inténtalo de nuevo.'],
+fr:['Écouter','Arrêter','Aucune voix française disponible. Vérifiez les voix de votre appareil.','Lecture impossible. Réessayez.'],
+en:['Listen','Stop','No English voice available. Check your device’s voice settings.','Playback failed. Try again.'],
+pt:['Ouvir','Parar','Não há voz em português disponível. Verifica as vozes do dispositivo.','Não foi possível reproduzir. Tenta novamente.'],
+wo:['Déglu','Taxawal','Amul baatu wolof fii. Seetal baat yi ci sa telefon.','Déggunu ko. Jéemaatal.'],
+bm:['Lamɛn','Lajɔ','Bamanankan kumakan tɛ yen. I ka telefɔni kumakanw lajɛ.','A ma fɔ. A lajɛ tuguni.'],
+ar:['استمع','إيقاف','لا يتوفر صوت بالعربية. تحقق من إعدادات الصوت في جهازك.','تعذّر التشغيل. حاول مرة أخرى.'],
+ur:['سنیں','روکیں','اردو کی آواز دستیاب نہیں۔ اپنے آلے کی آواز کی ترتیبات دیکھیں۔','آواز نہیں چل سکی۔ دوبارہ کوشش کریں۔']
+}[L[0]];
+const synth=window.speechSynthesis,player=document.createElement('div');player.id='player';el('header').after(player);
+let current=null,serial=0,utterance;
+const icon='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 9h5l6-5v16l-6-5H2z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+function halt(){serial++;if(current){current.innerHTML=icon+listen;current.setAttribute('aria-label',current.dataset.label);current.setAttribute('aria-pressed','false');current=null;synth?.cancel()}player.replaceChildren();utterance=null}
+function addAudio(box,read,title){
+const b=document.createElement('button'),note=document.createElement('span');
+b.className='listen';b.type='button';b.innerHTML=icon+listen;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',listen+' · '+title);note.setAttribute('role','status');note.className='voice-note';box.append(b,note);
+b.dataset.label=b.getAttribute('aria-label');b.onclick=()=>{
+const same=current===b;halt();document.querySelectorAll('.voice-note').forEach(n=>n.textContent='');if(same)return;
+const voice=synth?.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===L[0]).sort((a,b)=>Number(b.localService)-Number(a.localService))[0];
+if(!voice||!window.SpeechSynthesisUtterance){note.textContent=missing;return}
+const token=serial;current=b;b.setAttribute('aria-label',stop+' · '+title);b.innerHTML='■ '+stop;b.setAttribute('aria-pressed','true');
+const end=document.createElement('button');end.className='listen';end.textContent='■ '+stop;end.onclick=halt;player.append(end);
+const chunks=read().replace(/693 03 45 15/g,'6, 9, 3. 0, 3. 4, 5. 1, 5.').split(/[\n.!?؟۔]+/u).flatMap(s=>s.trim().match(/.{1,135}(?:\s|$)|\S+/gu)||[]).filter(s=>s.trim());
+function next(){if(token!==serial)return;if(!chunks.length){halt();return}
+utterance=new SpeechSynthesisUtterance(chunks.shift());utterance.voice=voice;utterance.lang=voice.lang;utterance.rate=.9;
+utterance.onend=next;utterance.onerror=()=>{if(token===serial){halt();note.textContent=failed}};try{synth.speak(utterance)}catch{halt();note.textContent=failed}}
+next()
+}}
+synth?.getVoices();
+const intro=document.createElement('div');el('h1').after(intro);
+const courses=()=>[...document.querySelectorAll('article h2,article p,article li,article a')].map(e=>e.textContent).join('. ');
+const notice=()=>el('aside strong').textContent+'. '+el('#cita').textContent;
+addAudio(intro,()=>[L[2],L[3],...L.slice(5,14),active?notice():'',courses()].join('. '),L[2]);
+if(active)addAudio(el('aside'),notice,L[24]);
+addAudio(el('article'),courses,'La Troca');el('article h2').after(el('article button'),el('article .voice-note'));
+window.addEventListener('pagehide',halt);q.oninput=()=>{halt();show()};show()
 </script></html>
